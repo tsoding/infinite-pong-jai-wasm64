@@ -9,10 +9,10 @@ function clamp(low, high, value) {
 }
 
 function parseColor(color) {
-    const r = ((color>>8*0)&0xFF).toString(16).padStart(2, 0);
-    const g = ((color>>8*1)&0xFF).toString(16).padStart(2, 0);
-    const b = ((color>>8*2)&0xFF).toString(16).padStart(2, 0);
-    const a = ((color>>8*3)&0xFF).toString(16).padStart(2, 0);
+    const r = ((Number(color)>>8*0)&0xFF).toString(16).padStart(2, 0);
+    const g = ((Number(color)>>8*1)&0xFF).toString(16).padStart(2, 0);
+    const b = ((Number(color)>>8*2)&0xFF).toString(16).padStart(2, 0);
+    const a = ((Number(color)>>8*3)&0xFF).toString(16).padStart(2, 0);
     return '#'+r+g+b+a;
 }
 
@@ -40,8 +40,7 @@ const exported_js_functions = {
         ctx.fill()
     },
     set_update_frame: (f) => {
-        update_frame = function_table.get(Number(f));
-        console.log(update_frame);
+        update_frame = function_table.get(f);
     },
     wasm_write_string: (s_count, s_data, to_standard_error) => {
         const string = js_string_from_jai_string(s_data, s_count);
@@ -74,6 +73,7 @@ WebAssembly.instantiateStreaming(fetch("main.wasm"), imports).then(
         console.log(obj);
         const canvas = document.getElementById("game");
         if (canvas) ctx = canvas.getContext("2d");
+
         obj.instance.exports.main(0, BigInt(0));
         let prevTimestamp;
         function frame(timestamp) {
