@@ -6,6 +6,7 @@ Color :: struct {
     g: u8;
     b: u8;
     a: u8;
+    #overlay (r) data: u32;
 }
 
 Player :: enum {
@@ -84,9 +85,9 @@ BACKGROUND_COLOR :: Color.{0x18, 0x18, 0x18, 0xFF};
 FOREGROUND_COLOR :: Color.{0x18, 0xFF, 0x18, 0xFF};
 
 set_canvas_size :: (width: u32, height: u32) #foreign "set_canvas_size";
-clear_with_color :: (color: Color) #foreign "clear_with_color";
-fill_rect :: (x: float, y: float, w: float, h: float, color: Color) #foreign "fill_rect";
-fill_circle :: (x: float, y: float, radius: float, color: Color) #foreign "fill_circle";
+clear_with_color :: (color: u32) #foreign "clear_with_color";
+fill_rect :: (x: float, y: float, w: float, h: float, color: u32) #foreign "fill_rect";
+fill_circle :: (x: float, y: float, radius: float, color: u32) #foreign "fill_circle";
 set_update_frame :: (f: (dt: float)) #foreign "set_update_frame";
 
 Player_State :: struct {
@@ -137,19 +138,18 @@ player2: Player_State;
 update_frame :: (dt: float) {
     player_update(*player1, dt);
     player_update(*player2, dt);
-
-    clear_with_color(BACKGROUND_COLOR);
+    clear_with_color(BACKGROUND_COLOR.data);
     for by: 0..BOARD_HEIGHT-1 {
         for bx: 0..BOARD_WIDTH-1 {
             x: float = xx (bx*CELL_SIZE);
             y: float = xx (by*CELL_SIZE);
             w: float = xx CELL_SIZE;
             h: float = xx CELL_SIZE;
-            fill_rect(x, y, w, h, color_of_player(board[by][bx]));
+            fill_rect(x, y, w, h, color_of_player(board[by][bx]).data);
         }
     }
-    fill_circle(player1.position.x, player1.position.y, PLAYER_RADIUS, color_of_player(.TWO));
-    fill_circle(player2.position.x, player2.position.y, PLAYER_RADIUS, color_of_player(.ONE));
+    fill_circle(player1.position.x, player1.position.y, PLAYER_RADIUS, color_of_player(.TWO).data);
+    fill_circle(player2.position.x, player2.position.y, PLAYER_RADIUS, color_of_player(.ONE).data);
 }
 
 main :: () {
